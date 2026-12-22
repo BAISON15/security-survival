@@ -197,6 +197,8 @@
   .real-tag{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:900; font-size:13px; margin-bottom:6px;}
   .real-tag span{font-family:var(--mono); font-size:11.5px; background:var(--ink); color:var(--paper); padding:1px 9px; border-radius:999px;}
   .real p{font-size:14px; color:var(--ink-2);}
+  .real .src, .news-item .src{font-size:12px; margin-top:8px; overflow-wrap:anywhere;}
+  .src a, footer a{color:var(--blue);}
   .lesson{background:var(--yellow-soft); border:2px solid var(--ink); border-radius:var(--r); padding:16px 18px;}
   .lesson b{display:block; font-weight:900; font-size:13px; margin-bottom:4px;}
   .lesson p{font-size:14.5px;}
@@ -357,7 +359,7 @@
             <button class="btn btn-main" type="button" id="startBtn">研修をはじめる ▶</button>
             <button class="btn" type="button" data-open-zukan>手口図鑑を見る</button>
           </div>
-          <div class="meta-row"><span>⏱ 約10分</span><span>🎮 9シーン</span><span>🔒 リンク・番号はすべて架空です</span></div>
+          <div class="meta-row"><span>⏱ 約10分</span><span>🎮 9シーン</span><span>🔒 シーン内のリンク・番号は架空です</span></div>
         </div>
         <div class="day">
           <h2>今日のスケジュール</h2>
@@ -425,7 +427,8 @@
 
 <footer>
   <div class="wrap">
-    参考：IPA「情報セキュリティ10大脅威 2026」「情報セキュリティ白書 2026」、警察庁、フィッシング対策協議会、各社の公表資料および報道。
+    参考：IPA<a href="https://www.ipa.go.jp/security/10threats/10threats2026.html" target="_blank" rel="noopener noreferrer">「情報セキュリティ10大脅威 2026」</a><a href="https://www.ipa.go.jp/publish/wp-security/2026.html" target="_blank" rel="noopener noreferrer">「情報セキュリティ白書 2026」</a>、警察庁、金融庁、フィッシング対策協議会、各社の公表資料および報道。
+    事件の説明は、各出典を基に要約・再構成したもので、原文のままではありません。個別の出典は各シーンの「実際にあった事件」に記載しています。IPAをはじめ、出典元が監修・推奨するものではありません。
     シーンの状況設定・人物・企業名・URLは学習用の創作です。想定被害額はゲーム上の目安で、実際の被害額ではありません。
   </div>
 </footer>
@@ -435,6 +438,16 @@
    シーン定義
    type: choice（行動を選ぶ） / flags（怪しい所をさがす） / judge（本物・偽物を見極める）
    ========================================================= */
+/* 出典：[表示名, URL（省略可）]。企業名を伏せている事件は、名前が分かるリンクを付けない */
+const SRC = {
+  ipa: (where) => ['IPA「情報セキュリティ白書 2026」' + where + 'を基に作成', 'https://www.ipa.go.jp/publish/wp-security/2026.html'],
+  npa: ['警察庁「令和8年上半期におけるサイバー空間をめぐる脅威の情勢等について」', 'https://www.npa.go.jp/publications/statistics/cybersecurity/index.html'],
+  fsa: ['金融庁「インターネット取引サービスへの不正アクセス・不正取引にご注意ください」', 'https://www.fsa.go.jp/ordinary/chuui/chuui_phishing.html'],
+  apc: ['フィッシング対策協議会の注意喚起（2026年12月3日）', 'https://www.antiphishing.jp/news/info/alert_apcphish.html'],
+  company: ['当事企業の公表資料']
+};
+const srcHtml = (list) => `<p class="src">出典：${list.map(([t, u]) => u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>` : t).join('／')}</p>`;
+
 const scenes = [
   {
     time: '8:30', place: '通勤電車の中', icon: '📱', name: '「詐欺対策アプリ」を装う偽メール',
@@ -463,7 +476,7 @@ const scenes = [
       { t: 'リンクは押さずに削除。気になれば、自分で検索した公式サイトで確認する', ok: true,
         r: 'ナイス判断！ 公式サイトを確認すると、「当協議会を名乗る偽メールに注意」という注意喚起が出ていました。' }
     ],
-    real: { date: '2026年12月', text: 'フィッシング対策協議会が、同協議会の名をかたって不正なスマホアプリのインストールへ誘導する偽メールについて注意喚起しました。協議会は、アプリの配布や導入の案内を行っていません。' },
+    real: { src: [SRC.apc], date: '2026年12月', text: 'フィッシング対策協議会が、同協議会の名をかたって不正なスマホアプリのインストールへ誘導する偽メールについて注意喚起しました。協議会は、アプリの配布や導入の案内を行っていません。' },
     lesson: '「詐欺対策」を名乗る詐欺もあります。アプリはメールのリンクからではなく、公式ストアで自分で探して入れる。会社のスマホには、許可されたアプリだけを入れましょう。'
   },
   {
@@ -487,7 +500,7 @@ const scenes = [
     instruction: 'このメールの「怪しいところ」を5つ見つけて、タップしよう。',
     okText: 'お見事！ これだけ怪しいサインがあれば、リンクも添付も開かずに情報システム部へ報告するのが正解です。',
     ngText: '見逃しがありました。このまま更新ページでIDとパスワードを入力していたら、攻撃者に会社のシステムの「合い鍵」を渡すところでした。',
-    real: { date: '2025年10月', text: 'ある大手EC企業では、多要素認証（MFA）を設定していなかったアカウントの認証情報が盗まれて社内ネットワークに侵入され、ランサムウェアで業務が停止。約74万件の情報が流出しました。' },
+    real: { src: [SRC.ipa('1.2.1（2）（b）ほか')], date: '2025年10月', text: 'ある大手EC企業では、多要素認証（MFA）を設定していなかったアカウントの認証情報が盗まれて社内ネットワークに侵入され、ランサムウェアで業務が停止。約74万件の情報が流出しました。' },
     lesson: 'パスワードの入力を急かすメールは、まず疑う。多要素認証やパスキーを設定しておけば、パスワードが盗まれても侵入されにくくなります。'
   },
   {
@@ -509,7 +522,7 @@ const scenes = [
     ],
     okText: '鋭い！ URLの見極めはばっちりです。',
     ngText: '偽サイトを見逃してしまいました。偽のログイン画面にIDとパスワードを入れると、その場で攻撃者に悪用されます。',
-    real: { date: '2025年', text: '証券会社をかたるフィッシングで偽サイトに誘導され、証券口座のIDとパスワードを盗まれる被害が多発。保有株を勝手に売買され、2025年の不正取引は、売却額と買付額の合計で約7,400億円にのぼりました（顧客の損失額とは異なります）。' },
+    real: { src: [SRC.ipa('図1-1-9ほか'), SRC.fsa, ['Xudong Zheng「Phishing with Unicode Domains」（最終問題の2017年の実証）', 'https://www.xudongz.com/blog/2017/idn-phishing/']], date: '2025年', text: '証券会社をかたるフィッシングで偽サイトに誘導され、証券口座のIDとパスワードを盗まれる被害が多発。保有株を勝手に売買され、2025年の不正取引は、売却額と買付額の合計で約7,400億円にのぼりました（顧客の損失額とは異なります）。' },
     lesson: '鍵マーク（https）があっても安全とは限らず、キリル文字のように見た目では見抜けない偽ドメインもあります。よく使うサイトは、ブックマークや公式アプリから開く習慣を。メールやSMSのリンクからはログインしない。'
   },
   {
@@ -538,7 +551,7 @@ const scenes = [
         reply: '電話番号はちょっと…。コードとかなら送れるよ', follow: 'じゃあ、いまSMSで届いたコード送って！ 急いでて🙏',
         r: 'SMSで届く認証コードこそ、アカウントの「鍵」。送った瞬間に乗っ取られてしまいました。' }
     ],
-    real: { date: '2025年度', text: 'IPAの相談窓口への不正ログインの相談は1,408件と、前年度の約2倍に。乗っ取ったSNSアカウントから友人を装って電話番号を聞き出し、SMSで届くパスワード再設定用の情報を送らせて、パスワードを盗まずに乗っ取る手口の相談が増えています。' },
+    real: { src: [SRC.ipa('図1-2-14ほか')], date: '2025年度', text: 'IPAの相談窓口への不正ログインの相談は1,408件と、前年度の約2倍に。乗っ取ったSNSアカウントから友人を装って電話番号を聞き出し、SMSで届くパスワード再設定用の情報を送らせて、パスワードを盗まずに乗っ取る手口の相談が増えています。' },
     lesson: 'SMSで届く認証コードやリンクは、誰に聞かれても教えない。知り合いからの急なお願いも、電話など別の方法で本人に確認しましょう。'
   },
   {
@@ -567,7 +580,7 @@ const scenes = [
       { t: '表示された番号に電話して、サポートを受ける', ok: false,
         r: '電話に出た「サポート担当」の指示で遠隔操作ソフトを入れるとPCを乗っ取られ、「安全確認のため」とネットバンキングにログインさせられて、会社の口座から不正送金されてしまいました。' }
     ],
-    real: { date: '2025年11月', text: 'ある企業の子会社で、偽の警告から電話をかけたことをきっかけにPCを遠隔操作され、約2億5,000万円が不正送金されました。IPAに企業から寄せられたサポート詐欺の相談では、約6割が遠隔操作にまで至っていました。' },
+    real: { src: [SRC.ipa('表1-2-9、図1-2-25ほか'), ['発生時期は報道による']], date: '2025年11月', text: 'ある企業の子会社で、偽の警告から電話をかけたことをきっかけにPCを遠隔操作され、約2億5,000万円が不正送金されました。IPAに企業から寄せられたサポート詐欺の相談では、約6割が遠隔操作にまで至っていました。' },
     lesson: '画面に表示された電話番号には電話しない。「ウイルス感染」「今すぐ電話」と慌てさせるのが手口です。まず音量を下げて、深呼吸。'
   },
   {
@@ -598,7 +611,7 @@ const scenes = [
       { t: 'このブラウザが調子悪いので、別のブラウザで同じ手順をやり直す', ok: false,
         r: 'ブラウザを変えても、開いているのは同じ偽サイト。指示どおり操作して、マルウェアに感染してしまいました。' }
     ],
-    real: { date: '2025年', text: '「ロボットではありません」の認証エラーを装い、利用者自身にコマンドを実行させる「ClickFix」という手口が出現。情報窃取型マルウェアに感染させるもので、警察庁も注意喚起しています。' },
+    real: { src: [SRC.ipa('1.2.6（4）')], date: '2025年', text: '「ロボットではありません」の認証エラーを装い、利用者自身にコマンドを実行させる「ClickFix」という手口が出現。情報窃取型マルウェアに感染させるもので、警察庁も注意喚起しています。' },
     lesson: '意味の分からない操作は、誰に指示されてもしない。もし実行してしまったら、Wi-Fiを切るなどネットワークから切り離して、すぐに報告を。'
   },
   {
@@ -622,7 +635,7 @@ const scenes = [
     instruction: 'このメールの「怪しいところ」を5つ見つけて、タップしよう。',
     okText: 'お見事！ 返信はせず、電話など別の方法で社長本人に確認し、情報システム部にも共有しましょう。',
     ngText: '見逃しがありました。指示どおりLINEグループを作ると、社長になりすました攻撃者が参加。「経理担当も入れて」「至急この口座に振り込んで」と指示が続き、会社のお金をだまし取られるところでした。',
-    real: { date: '2025年12月〜', text: '社長や役員を名乗り「LINEグループを作ってQRコードを送って」と指示するメールが全国で急増。だまされて送金してしまう被害が相次ぎ、都内の14社で計約6億7,000万円の被害も報じられました。' },
+    real: { src: [SRC.ipa('表1-2-8ほか'), ['トレンドマイクロの解説', 'https://www.trendmicro.com/ja_jp/jp-security/26/b/trendnews-20260210-01.html']], date: '2025年12月〜', text: '社長や役員を名乗り「LINEグループを作ってQRコードを送って」と指示するメールが全国で急増。だまされて送金してしまう被害が相次ぎ、都内の14社で計約6億7,000万円の被害も報じられました。' },
     lesson: '送金や普段と違うお願いは、メール以外の方法で本人に確認する。お金の支払いは一人で決めず、必ず複数人で承認を。'
   },
   {
@@ -650,7 +663,7 @@ const scenes = [
         r: 'ナイス判断！ 本人に電話すると「そんな会議は知らない」。参加者は、あなた以外全員がAIの作った偽物でした。' }
     ],
     after: (root) => { const m = root.querySelector('#meet'); if (m) m.classList.add('revealed'); },
-    real: { date: '2024年・香港', text: 'ある多国籍企業の担当者が、ディープフェイクで作られたCFOや同僚とのビデオ会議で指示を受け、約2億香港ドル（約38億円）を送金。会議の参加者は、本人以外すべて偽物だったと報じられています。' },
+    real: { src: [['CNN.co.jp の報道', 'https://www.cnn.co.jp/world/35214839.html'], SRC.ipa('')], date: '2024年・香港', text: 'ある多国籍企業の担当者が、ディープフェイクで作られたCFOや同僚とのビデオ会議で指示を受け、約2億香港ドル（約38億円）を送金。会議の参加者は、本人以外すべて偽物だったと報じられています。' },
     lesson: '顔や声が本物そっくりでも、それだけでは本人確認になりません。お金や機密情報が絡む依頼は「別ルートで確認」「一人で決めない」。'
   },
   {
@@ -674,16 +687,16 @@ const scenes = [
       { t: '大事なデータは別の場所にもバックアップし、止まったときの業務の回し方を決めておく', ok: true,
         r: '正解！ 別に保管していたバックアップから復旧でき、決めておいた代わりの手順で業務を続けられました。' }
     ],
-    real: { date: '2026年10月', text: '国内のクラウドサービスがランサムウェア攻撃を受け、利用していた495の企業・自治体に影響。一部のデータは取り出しや復元が困難な見通しとされ、復元できるのは利用者自身が持つバックアップからのみと説明されました。' },
+    real: { src: [SRC.company], date: '2026年10月', text: '国内のクラウドサービスがランサムウェア攻撃を受け、利用していた495の企業・自治体に影響。一部のデータは取り出しや復元が困難な見通しとされ、復元できるのは利用者自身が持つバックアップからのみと説明されました。' },
     lesson: 'クラウドでも、データを守る責任のすべてが事業者にあるわけではありません。「何を・どこに・誰が」バックアップしているか、止まったら業務をどう回すかを、平時に確認しておきましょう。'
   }
 ];
 
 const news = [
-  { date: '2026.12', title: '「詐欺対策アプリを入れて」――対策団体をかたる偽メール', text: 'フィッシング対策協議会の名をかたり、不正なスマホアプリを入れさせる偽メールが確認され、注意喚起が出されました。', scene: 0 },
-  { date: '2026.11', title: '鉄道グループのランサム被害、約1,063万人分の個人情報が漏えいの恐れ', text: '顧客や取引先の情報が対象に。大きな事件のあとは、お詫びや補償を装った「便乗詐欺」にも注意が必要です。', scene: 2 },
-  { date: '2026.10', title: 'クラウドへのランサム攻撃で、495の企業・自治体に影響', text: '自社が攻撃されていなくても、使っているサービスが止まれば仕事も止まる。サプライチェーンのリスクが表面化しました。', scene: 8 },
-  { date: '2026.09', title: 'ランサムウェア被害、2026年上半期は123件で半期の過去最多', text: '警察庁の発表。うち約6割（79件）は中小企業。被害組織へのアンケートでは、1か月未満で復旧できたのは5割弱でした。「うちは小さいから」は通用しません。', scene: 1 }
+  { src: [SRC.apc], date: '2026.12', title: '「詐欺対策アプリを入れて」――対策団体をかたる偽メール', text: 'フィッシング対策協議会の名をかたり、不正なスマホアプリを入れさせる偽メールが確認され、注意喚起が出されました。', scene: 0 },
+  { src: [SRC.company], date: '2026.11', title: '鉄道グループのランサム被害、約1,063万人分の個人情報が漏えいの恐れ', text: '顧客や取引先の情報が対象に。大きな事件のあとは、お詫びや補償を装った「便乗詐欺」にも注意が必要です。', scene: 2 },
+  { src: [SRC.company], date: '2026.10', title: 'クラウドへのランサム攻撃で、495の企業・自治体に影響', text: '自社が攻撃されていなくても、使っているサービスが止まれば仕事も止まる。サプライチェーンのリスクが表面化しました。', scene: 8 },
+  { src: [SRC.npa], date: '2026.09', title: 'ランサムウェア被害、2026年上半期は123件で半期の過去最多', text: '警察庁の発表。うち約6割（79件）は中小企業。被害組織へのアンケートでは、1か月未満で復旧できたのは5割弱でした。「うちは小さいから」は通用しません。', scene: 1 }
 ];
 
 const types = [
@@ -795,7 +808,7 @@ function renderStart() {
   news.forEach(n => {
     const d = document.createElement('article');
     d.className = 'news-item';
-    d.innerHTML = `<span class="news-date">${n.date}</span><h3>${n.title}</h3><p>${n.text}</p><button class="btn btn-sm" type="button">${scenes[n.scene].icon} 関連シーンを体験 →</button>`;
+    d.innerHTML = `<span class="news-date">${n.date}</span><h3>${n.title}</h3><p>${n.text}</p>${srcHtml(n.src)}<button class="btn btn-sm" type="button">${scenes[n.scene].icon} 関連シーンを体験 →</button>`;
     d.querySelector('button').addEventListener('click', () => go(n.scene));
     nl.appendChild(d);
   });
@@ -857,7 +870,7 @@ function feedback(i, root, ok, consequence) {
         <small>${ok ? '被害を防ぎました' : '想定被害 +' + yen(s.damage)}</small>
       </div>
       <p class="conseq">${consequence}</p>
-      <div class="real"><div class="real-tag">📰 実際にあった事件 <span>${s.real.date}</span></div><p>${s.real.text}</p></div>
+      <div class="real"><div class="real-tag">📰 実際にあった事件 <span>${s.real.date}</span></div><p>${s.real.text}</p>${srcHtml(s.real.src)}</div>
       <div class="lesson"><b>✍ 覚えておこう</b><p>${s.lesson}</p></div>
       <div><button class="btn btn-main" type="button" data-next>${last ? '結果を見る ▶' : '次のシーンへ ▶'}</button></div>
     </div>`;
