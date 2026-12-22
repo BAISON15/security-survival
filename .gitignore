@@ -1,0 +1,6 @@
+# 公開するファイルだけを許可する（PDFや旧版は含めない）
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/security-dojo.html

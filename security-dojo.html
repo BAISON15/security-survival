@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>セキュリティ・サバイバル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F1E8; --card:#FFFFFF; --ink:#1C1F3A; --ink-2:#4A4E69; --ink-3:#85889E; --rule:#DDD7C9;
+    --yellow:#FFC83D; --yellow-soft:#FFF1C7;
+    --red:#E5484D; --red-soft:#FFE4E4; --red-ink:#A8282C;
+    --green:#14946C; --green-soft:#DAF4EA; --green-ink:#0C6A4C;
+    --blue:#3B5BDB; --blue-soft:#E4E9FF;
+    --shadow:4px 4px 0 var(--ink); --shadow-sm:3px 3px 0 var(--ink);
+    --r:16px;
+    --display:'Dela Gothic One', 'Zen Kaku Gothic New', sans-serif;
+    --body:'Zen Kaku Gothic New', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); line-height:1.75; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3{margin:0; font-weight:400; font-family:var(--display); line-height:1.4;}
+  p{margin:0;}
+  button{font:inherit; color:inherit;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px;}
+  [hidden]{display:none !important;}
+  :focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+    font-family:var(--body); font-weight:900; font-size:15px; padding:13px 24px; border-radius:999px;
+    border:2px solid var(--ink); background:var(--card); box-shadow:var(--shadow-sm);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink);}
+  .btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink);}
+  .btn-main{background:var(--yellow);}
+  .btn-sm{font-size:13px; padding:8px 16px;}
+  .btn[disabled]{opacity:.45; cursor:default; transform:none; box-shadow:var(--shadow-sm);}
+
+  /* ---------- HUD ---------- */
+  .hud{position:sticky; top:0; z-index:40; background:var(--paper); border-bottom:2px solid var(--ink);}
+  .hud .wrap{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:16px; padding-top:10px; padding-bottom:10px;}
+  .brand{font-family:var(--display); font-size:15px; display:flex; align-items:center; gap:8px; cursor:pointer; background:none; border:none; padding:0;}
+  .brand-mark{width:30px; height:30px; border-radius:9px; background:var(--yellow); border:2px solid var(--ink); display:grid; place-items:center; font-size:15px;}
+  .dots{display:flex; justify-content:center; gap:6px; flex-wrap:wrap;}
+  .dot{
+    width:30px; height:30px; border-radius:50%; border:2px solid var(--ink); background:var(--card);
+    font-family:var(--mono); font-size:11px; font-weight:700; cursor:pointer; display:grid; place-items:center; padding:0;
+  }
+  .dot.ok{background:var(--green); color:#fff;}
+  .dot.ng{background:var(--red); color:#fff;}
+  .dot.cur{box-shadow:0 0 0 3px var(--yellow), 0 0 0 5px var(--ink);}
+  .hud-right{display:flex; align-items:center; gap:10px;}
+  .damage{font-family:var(--mono); font-size:12px; font-weight:700; text-align:right; line-height:1.3;}
+  .damage small{display:block; font-family:var(--body); font-size:10.5px; color:var(--ink-3);}
+  .damage b{font-size:15px; color:var(--red-ink);}
+  @media (max-width:760px){
+    .hud .wrap{grid-template-columns:1fr auto; row-gap:8px;}
+    .dots{grid-column:1 / -1; grid-row:2; justify-content:flex-start;}
+    .dot{width:26px; height:26px; font-size:10px;}
+  }
+
+  /* ---------- START ---------- */
+  .start-hero{padding:56px 0 40px;}
+  .start-hero .wrap{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center;}
+  @media (max-width:860px){ .start-hero .wrap{grid-template-columns:1fr;} }
+  .tagline{display:inline-block; font-weight:900; font-size:12.5px; letter-spacing:.06em; background:var(--ink); color:var(--paper); padding:5px 14px; border-radius:999px;}
+  .start-hero h1{font-size:clamp(32px, 5vw, 52px); margin:18px 0 16px;}
+  .start-hero h1 mark{background:linear-gradient(transparent 58%, var(--yellow) 58%); color:inherit; padding:0 2px;}
+  .lead{font-size:16px; color:var(--ink-2); max-width:34em; margin-bottom:26px;}
+  .cta{display:flex; flex-wrap:wrap; gap:12px;}
+  .meta-row{display:flex; flex-wrap:wrap; gap:16px; margin-top:22px; font-size:13px; font-weight:700; color:var(--ink-2);}
+
+  .day{background:var(--card); border:2px solid var(--ink); border-radius:var(--r); box-shadow:var(--shadow); padding:20px;}
+  .day h2{font-size:15px; margin-bottom:12px;}
+  .day ol{list-style:none; margin:0; padding:0; display:grid; gap:6px;}
+  .day button{
+    width:100%; display:grid; grid-template-columns:62px 28px 1fr auto; align-items:center; gap:8px; text-align:left;
+    background:none; border:none; border-radius:10px; padding:6px 8px; cursor:pointer; font-size:14px; font-weight:700;
+  }
+  .day button:hover{background:var(--yellow-soft);}
+  .day .t{font-family:var(--mono); font-size:12px; color:var(--ink-3);}
+  .day .st{font-size:12px; font-weight:900;}
+  .day .st.ok{color:var(--green);}
+  .day .st.ng{color:var(--red);}
+
+  .band{padding:44px 0; border-top:2px solid var(--ink);}
+  .band.alt{background:var(--card);}
+  .band h2{font-size:clamp(20px, 2.6vw, 26px); margin-bottom:6px;}
+  .band .sub{color:var(--ink-2); font-size:14.5px; margin-bottom:24px;}
+  .steps{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;}
+  @media (max-width:760px){ .steps{grid-template-columns:1fr;} }
+  .step{border:2px solid var(--ink); border-radius:var(--r); padding:18px; background:var(--paper);}
+  .step-n{font-family:var(--display); font-size:13px; background:var(--ink); color:var(--paper); width:30px; height:30px; border-radius:50%; display:grid; place-items:center; margin-bottom:10px;}
+  .step h3{font-size:16px; margin-bottom:4px;}
+  .step p{font-size:13.5px; color:var(--ink-2);}
+
+  .news{display:grid; grid-template-columns:repeat(2, 1fr); gap:16px;}
+  @media (max-width:760px){ .news{grid-template-columns:1fr;} }
+  .news-item{background:var(--card); border:2px solid var(--ink); border-radius:var(--r); padding:18px; display:flex; flex-direction:column; gap:8px;}
+  .news-date{align-self:flex-start; font-family:var(--mono); font-size:11.5px; font-weight:700; background:var(--red); color:#fff; padding:2px 10px; border-radius:999px;}
+  .news-item h3{font-family:var(--body); font-weight:900; font-size:15.5px; line-height:1.55;}
+  .news-item p{font-size:13.5px; color:var(--ink-2);}
+  .news-item .btn{align-self:flex-start; margin-top:auto;}
+
+  /* ---------- SCENE ---------- */
+  .scene{padding:32px 0 56px;}
+  .scene-head{display:flex; align-items:center; gap:16px; margin-bottom:24px;}
+  .clock{
+    flex:none; font-family:var(--mono); font-weight:700; font-size:20px; background:var(--ink); color:var(--yellow);
+    padding:10px 14px; border-radius:12px; line-height:1.2; text-align:center; min-width:92px;
+  }
+  .clock small{display:block; font-size:10px; color:var(--paper); letter-spacing:.08em;}
+  .place{font-size:13px; font-weight:700; color:var(--ink-3);}
+  .scene-head h2{font-size:clamp(20px, 3vw, 28px);}
+  .scene-grid{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:32px; align-items:start;}
+  .device-col{position:sticky; top:96px;}
+  @media (max-width:860px){
+    .scene-grid{grid-template-columns:minmax(0, 1fr);}
+    .device-col{position:static;}
+  }
+  .panel{display:grid; gap:18px;}
+  .interact{display:grid; gap:16px;}
+  .hard-tag{font-weight:900; font-size:13px; background:var(--red); color:#fff; padding:3px 12px; border-radius:999px;}
+  .situation{font-size:15.5px; background:var(--card); border:2px solid var(--ink); border-radius:var(--r); padding:16px 18px; position:relative;}
+  .situation::before{content:"状況"; position:absolute; top:-12px; left:14px; background:var(--ink); color:var(--paper); font-size:11px; font-weight:900; padding:1px 10px; border-radius:999px;}
+  .q{font-family:var(--display); font-size:18px;}
+  .opts{display:grid; gap:10px;}
+  .opt{
+    text-align:left; width:100%; cursor:pointer; padding:14px 16px 14px 48px; position:relative;
+    background:var(--card); border:2px solid var(--ink); border-radius:12px; font-size:14.5px; font-weight:700;
+    box-shadow:var(--shadow-sm); transition:transform .12s ease, background .12s ease;
+  }
+  .opt::before{
+    content:attr(data-k); position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:26px; height:26px; border-radius:8px; border:2px solid var(--ink); display:grid; place-items:center;
+    font-family:var(--mono); font-size:12px; background:var(--paper);
+  }
+  .opt:hover:not([disabled]){background:var(--yellow-soft); transform:translate(-1px,-1px);}
+  .opt[disabled]{cursor:default; box-shadow:none; opacity:.55;}
+  .opt.picked{opacity:1;}
+  .opt.right{background:var(--green-soft); border-color:var(--green-ink); opacity:1;}
+  .opt.right::before{content:"◯"; background:var(--green); color:#fff; border-color:var(--green-ink);}
+  .opt.wrong{background:var(--red-soft); border-color:var(--red-ink);}
+  .opt.wrong::before{content:"✕"; background:var(--red); color:#fff; border-color:var(--red-ink);}
+
+  .hint{font-size:14px; font-weight:700; background:var(--yellow-soft); border:2px dashed var(--ink); border-radius:12px; padding:12px 14px;}
+  .counter{font-family:var(--mono); font-weight:700; font-size:14px;}
+  .counter b{font-size:20px; color:var(--blue);}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .reveal{list-style:none; margin:0; padding:0; display:grid; gap:8px;}
+  .reveal li{font-size:13.5px; border-radius:10px; padding:10px 12px 10px 40px; position:relative; border:2px solid var(--ink);}
+  .reveal li::before{position:absolute; left:10px; top:10px; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:900; color:#fff;}
+  .reveal li.found{background:var(--green-soft);}
+  .reveal li.found::before{content:"✓"; background:var(--green);}
+  .reveal li.miss{background:var(--red-soft);}
+  .reveal li.miss::before{content:"!"; background:var(--red);}
+  .reveal li b{display:block;}
+
+  /* judge */
+  .judge{background:var(--card); border:2px solid var(--ink); border-radius:var(--r); padding:18px; display:grid; gap:14px;}
+  .judge-btns{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .judge-btns .btn{width:100%; font-size:16px;}
+  .btn-real{background:var(--green-soft);}
+  .btn-fake{background:var(--red-soft);}
+  .judge-fb{font-size:14px; border-radius:10px; padding:12px 14px; border:2px solid var(--ink);}
+  .judge-fb.ok{background:var(--green-soft);}
+  .judge-fb.ng{background:var(--red-soft);}
+  .judge-fb b{display:block; font-size:15px;}
+  .judge-list{list-style:none; margin:0; padding:0; display:grid; gap:8px;}
+  .judge-list li{font-size:13px; border:2px solid var(--ink); border-radius:10px; padding:10px 12px; background:var(--card);}
+  .judge-list code{font-family:var(--mono); font-size:12px; word-break:break-all; display:block; margin-bottom:2px;}
+  .judge-list .tag{font-weight:900; margin-right:6px;}
+  .judge-list .ok .tag{color:var(--green);}
+  .judge-list .ng .tag{color:var(--red);}
+
+  /* feedback */
+  .feedback{display:grid; gap:14px; animation:pop .35s ease;}
+  @keyframes pop{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  .verdict{display:flex; align-items:center; gap:14px; border:2px solid var(--ink); border-radius:var(--r); padding:14px 18px; box-shadow:var(--shadow);}
+  .verdict .big{font-family:var(--display); font-size:34px; line-height:1;}
+  .verdict small{font-weight:900; font-size:14px;}
+  .verdict.ok{background:var(--green); color:#fff;}
+  .verdict.ng{background:var(--red); color:#fff;}
+  .conseq{font-size:15px;}
+  .real{background:var(--card); border:2px solid var(--ink); border-radius:var(--r); padding:16px 18px;}
+  .real-tag{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:900; font-size:13px; margin-bottom:6px;}
+  .real-tag span{font-family:var(--mono); font-size:11.5px; background:var(--ink); color:var(--paper); padding:1px 9px; border-radius:999px;}
+  .real p{font-size:14px; color:var(--ink-2);}
+  .lesson{background:var(--yellow-soft); border:2px solid var(--ink); border-radius:var(--r); padding:16px 18px;}
+  .lesson b{display:block; font-weight:900; font-size:13px; margin-bottom:4px;}
+  .lesson p{font-size:14.5px;}
+  .scene-nav{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:8px;}
+
+  /* ---------- DEVICES ---------- */
+  .phone{width:min(310px, 100%); margin:0 auto; background:var(--ink); border-radius:38px; padding:11px; box-shadow:6px 6px 0 rgba(28,31,58,.25);}
+  .phone-screen{background:#fff; border-radius:28px; overflow:hidden; min-height:440px; display:flex; flex-direction:column;}
+  .phone-bar{display:flex; justify-content:space-between; padding:10px 20px 6px; font-size:11.5px; font-weight:900; font-family:var(--mono);}
+  .app-head{padding:8px 16px 10px; border-bottom:1px solid #ECE8DE; font-weight:900; font-size:14px;}
+  .pm{padding:14px 16px; font-size:13.5px; display:grid; gap:10px;}
+  .pm-from{display:flex; gap:10px; align-items:center;}
+  .avatar{flex:none; width:36px; height:36px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-weight:900;}
+  .pm-from small{display:block; font-family:var(--mono); font-size:10.5px; color:var(--ink-3); word-break:break-all; line-height:1.4;}
+  .pm-subj{font-weight:900; font-size:14.5px; line-height:1.5;}
+  .fake-btn{align-self:center; justify-self:center; background:var(--blue); color:#fff; font-weight:900; padding:10px 22px; border-radius:999px; font-size:13.5px;}
+  .tiny{font-size:11px; color:var(--ink-3);}
+
+  .chat{padding:14px 12px; display:flex; flex-direction:column; gap:10px; background:#F4F6FA; flex:1;}
+  .bub{max-width:82%; padding:10px 14px; font-size:13.5px; line-height:1.6; border-radius:18px; animation:pop .3s ease;}
+  .bub.l{align-self:flex-start; background:#fff; border:1px solid #E2E5EE; border-bottom-left-radius:6px;}
+  .bub.r{align-self:flex-end; background:var(--blue); color:#fff; border-bottom-right-radius:6px;}
+  .bub.sys{align-self:center; background:none; font-size:12px; color:var(--ink-3);}
+
+  .window{background:#fff; border:2px solid var(--ink); border-radius:14px; overflow:hidden; box-shadow:var(--shadow);}
+  .win-bar{background:var(--ink); color:var(--paper); padding:9px 12px; display:flex; gap:6px; align-items:center; font-size:12px; font-weight:700; min-width:0;}
+  .win-bar i{flex:none; width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.3);}
+  .win-bar .ttl{margin-left:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .addr{
+    margin-left:6px; flex:1; min-width:0; background:rgba(255,255,255,.14); padding:3px 12px; border-radius:999px;
+    font-family:var(--mono); font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .win-body{padding:18px;}
+  .mail .m-meta{font-family:var(--mono); font-size:12px; color:var(--ink-2); line-height:2; display:flex; gap:10px; flex-wrap:wrap;}
+  .mail .k{color:var(--ink-3); min-width:48px;}
+  .mail .m-subj{font-weight:900; font-size:16px; margin:10px 0 12px; line-height:1.6;}
+  .mail .m-text{border-top:1px solid #ECE8DE; padding-top:12px; font-size:14px; display:grid; gap:10px;}
+  .mono{font-family:var(--mono); font-size:12.5px; word-break:break-all;}
+  .attach{display:inline-block; background:#F1EEE6; border-radius:8px; padding:6px 12px; font-family:var(--mono); font-size:12px;}
+
+  .flag{cursor:pointer; border-radius:6px; padding:1px 3px; border:2px dashed transparent; transition:background .12s ease, border-color .12s ease;}
+  .flag:hover{background:var(--yellow-soft); border-color:var(--ink-3);}
+  .flag.on{background:var(--yellow); border-color:var(--ink);}
+  .flag.miss{background:var(--red-soft); border-color:var(--red);}
+  .locked .flag{cursor:default;}
+
+  .login-mock{display:grid; gap:10px; max-width:280px; margin:10px auto;}
+  .login-mock .logo{font-weight:900; font-size:18px; text-align:center;}
+  .login-mock .logo span{color:var(--blue);}
+  .login-mock .in{border:1.5px solid #D5D0C3; border-radius:8px; padding:8px 12px; font-size:12.5px; color:var(--ink-3);}
+  .login-mock .go{background:var(--blue); color:#fff; text-align:center; border-radius:8px; padding:9px; font-weight:900; font-size:13px;}
+
+  .alarm{background:var(--red); color:#fff; border-radius:10px; padding:22px 18px; text-align:center; display:grid; gap:10px; animation:blink 1s steps(2) 3;}
+  @keyframes blink{50%{background:var(--red-ink);}}
+  .alarm .big{font-family:var(--display); font-size:20px; line-height:1.5;}
+  .alarm .tel{font-family:var(--mono); font-size:17px; font-weight:700; background:#fff; color:var(--red-ink); border-radius:8px; padding:6px;}
+  .alarm small{font-size:12px; opacity:.9;}
+
+  .captcha{border:1.5px solid #D5D0C3; border-radius:10px; padding:16px; background:#FAF8F3; font-size:13.5px; display:grid; gap:10px;}
+  .captcha .chk{display:flex; align-items:center; gap:10px; font-weight:900;}
+  .captcha .chk i{width:22px; height:22px; border:2px solid var(--ink-3); border-radius:4px; background:#fff; display:grid; place-items:center; font-style:normal; color:var(--green); font-size:14px;}
+  .captcha .err{color:var(--red-ink); font-weight:900;}
+  .captcha ol{margin:0; padding-left:20px; display:grid; gap:4px;}
+  .cmd{font-family:var(--mono); font-size:11.5px; background:var(--ink); color:#9FE3C9; padding:9px 12px; border-radius:8px; word-break:break-all;}
+
+  .meet{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:6px; background:#14162B;}
+  .tile{position:relative; aspect-ratio:4 / 3; border-radius:8px; background:#262A4A; display:grid; place-items:center; overflow:hidden;}
+  .face{width:46%; aspect-ratio:1; border-radius:50%; background:var(--c); display:grid; place-items:center; font-family:var(--display); font-size:22px; color:#fff;}
+  .nm{position:absolute; left:6px; bottom:6px; font-size:11px; font-weight:700; color:#fff; background:rgba(0,0,0,.45); padding:1px 8px; border-radius:6px;}
+  .ai-badge{position:absolute; top:6px; right:6px; font-size:11px; font-weight:900; background:var(--red); color:#fff; padding:2px 8px; border-radius:6px; opacity:0; transform:scale(.6); transition:all .3s ease;}
+  .meet.revealed .ai-badge{opacity:1; transform:none;}
+  .meet.revealed .tile:not(.me) .face{filter:grayscale(.7) blur(1px);}
+  .meet-sub{background:#14162B; color:#fff; font-size:13px; padding:10px 14px 14px; border-top:1px solid #2E3256;}
+  .rec{margin-left:auto; color:#FF8A8D; font-family:var(--mono); font-size:11px;}
+
+  .down{display:grid; gap:12px; text-align:center; padding:26px 10px;}
+  .down .code{font-family:var(--display); font-size:40px; color:var(--ink-3);}
+  .down p{font-size:14px;}
+  .ticker{background:var(--red); color:#fff; font-weight:900; font-size:13px; padding:8px 12px; overflow:hidden; white-space:nowrap;}
+  .ticker span{display:inline-block; animation:ticker 14s linear infinite;}
+  @keyframes ticker{from{transform:translateX(100%);} to{transform:translateX(-100%);}}
+
+  /* ---------- RESULT ---------- */
+  .result{padding:40px 0 64px;}
+  .result-card{background:var(--card); border:2px solid var(--ink); border-radius:24px; box-shadow:6px 6px 0 var(--ink); padding:32px; display:grid; grid-template-columns:auto 1fr; gap:28px; align-items:center;}
+  @media (max-width:700px){ .result-card{grid-template-columns:1fr; text-align:center; padding:24px;} }
+  .badge{width:150px; height:150px; border-radius:50%; border:3px solid var(--ink); background:var(--yellow); display:grid; place-items:center; font-size:72px; margin:0 auto; box-shadow:var(--shadow);}
+  .result-card .kicker{font-weight:900; font-size:13px; color:var(--ink-3);}
+  .result-card h2{font-size:clamp(28px, 4vw, 40px); margin:4px 0 10px;}
+  .result-card p{color:var(--ink-2);}
+  .scores{display:flex; flex-wrap:wrap; gap:12px; margin-top:16px;}
+  @media (max-width:700px){ .scores{justify-content:center;} }
+  .score-box{border:2px solid var(--ink); border-radius:12px; padding:8px 16px; background:var(--paper);}
+  .score-box small{display:block; font-size:11.5px; font-weight:700; color:var(--ink-3);}
+  .score-box b{font-family:var(--display); font-size:22px;}
+  .score-box.dmg b{color:var(--red-ink);}
+  .res-section{margin-top:36px;}
+  .res-section h3{font-size:20px; margin-bottom:14px;}
+  .rx{display:grid; gap:12px;}
+  .rx-item{display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; background:var(--card); border:2px solid var(--ink); border-radius:var(--r); padding:14px 16px;}
+  @media (max-width:640px){ .rx-item{grid-template-columns:auto 1fr;} .rx-item .btn{grid-column:1 / -1;} }
+  .rx-ico{width:44px; height:44px; border-radius:12px; background:var(--red-soft); border:2px solid var(--ink); display:grid; place-items:center; font-size:22px;}
+  .rx-item b{display:block; font-size:15px;}
+  .rx-item p{font-size:13.5px; color:var(--ink-2);}
+  .perfect{background:var(--green-soft); border:2px solid var(--ink); border-radius:var(--r); padding:16px 18px; font-weight:700;}
+  .sos{display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;}
+  @media (max-width:760px){ .sos{grid-template-columns:1fr;} }
+  .sos div{background:var(--ink); color:var(--paper); border-radius:var(--r); padding:18px;}
+  .sos b{display:block; font-family:var(--display); font-size:18px; color:var(--yellow); margin-bottom:4px;}
+  .sos p{font-size:13.5px;}
+  .res-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:32px;}
+
+  /* ---------- ZUKAN (dialog) ---------- */
+  .zukan{width:min(760px, calc(100% - 24px)); max-height:calc(100% - 40px); padding:0; border:2px solid var(--ink); border-radius:22px; background:var(--paper); color:var(--ink); box-shadow:8px 8px 0 var(--ink);}
+  .zukan::backdrop{background:rgba(28,31,58,.55);}
+  .zk-head{position:sticky; top:0; background:var(--paper); border-bottom:2px solid var(--ink); padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; z-index:1;}
+  .zk-head h2{font-size:20px;}
+  .zk-body{padding:20px; display:grid; gap:22px;}
+  .zk-body h3{font-size:16px; margin-bottom:10px;}
+  .rules{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media (max-width:640px){ .rules{grid-template-columns:1fr;} }
+  .rules li{background:var(--card); border:2px solid var(--ink); border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; display:flex; gap:10px;}
+  .rules li span{flex:none; font-size:18px;}
+  .zk-list{display:grid; gap:10px;}
+  .zk-item{background:var(--card); border:2px solid var(--ink); border-radius:12px; padding:12px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;}
+  @media (max-width:640px){ .zk-item{grid-template-columns:auto 1fr;} .zk-item .btn{grid-column:1 / -1;} }
+  .zk-item .ico{font-size:24px;}
+  .zk-item b{display:block; font-size:14.5px;}
+  .zk-item p{font-size:13px; color:var(--ink-2);}
+
+  footer{border-top:2px solid var(--ink); padding:24px 0 40px; font-size:12px; color:var(--ink-3);}
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="wrap">
+    <button class="brand" type="button" id="homeBtn" aria-label="スタート画面へ"><span class="brand-mark">🛡️</span>セキュリティ・サバイバル</button>
+    <nav class="dots" id="dots" aria-label="シーン一覧"></nav>
+    <div class="hud-right">
+      <div class="damage"><small>想定被害額</small><b id="dmg">¥0</b></div>
+      <button class="btn btn-sm" type="button" id="zukanBtn">📖 図鑑</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============ START ============ -->
+  <section id="start">
+    <div class="start-hero">
+      <div class="wrap">
+        <div>
+          <span class="tagline">社内セキュリティ研修 ・ 体験型</span>
+          <h1>あなたの1日、<br><mark>守りきれるか？</mark></h1>
+          <p class="lead">メール、スマホ、SNS、ビデオ会議…。いつもの仕事の1日には、だましの罠があちこちに。最近本当にあった事件をもとにした9つのシーンで、あなたの判断力を試してみましょう。</p>
+          <div class="cta">
+            <button class="btn btn-main" type="button" id="startBtn">研修をはじめる ▶</button>
+            <button class="btn" type="button" data-open-zukan>手口図鑑を見る</button>
+          </div>
+          <div class="meta-row"><span>⏱ 約10分</span><span>🎮 9シーン</span><span>🔒 リンク・番号はすべて架空です</span></div>
+        </div>
+        <div class="day">
+          <h2>今日のスケジュール</h2>
+          <ol id="dayList"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="band alt">
+      <div class="wrap">
+        <h2>遊び方</h2>
+        <p class="sub">正解を覚える研修ではありません。「あれ？」と立ち止まる感覚を体で覚えるための研修です。</p>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><h3>状況を読む</h3><p>届いたメールやメッセージ、画面をよく見てください。本物そっくりに作ってあります。</p></div>
+          <div class="step"><div class="step-n">2</div><h3>行動を選ぶ</h3><p>選択、怪しい所さがし、本物・偽物の見極めなど、シーンごとに挑戦の形が変わります。</p></div>
+          <div class="step"><div class="step-n">3</div><h3>実話で答え合わせ</h3><p>選んだ行動の「その後」と、実際に起きた事件を確認。被害額のカウンターも動きます。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="wrap">
+        <h2>最近のヒヤリ・ニュース</h2>
+        <p class="sub">この研修のシーンは、こうした実際の事件をもとに作っています。</p>
+        <div class="news" id="newsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE ============ -->
+  <section id="scene" class="scene" hidden>
+    <div class="wrap" id="sceneRoot"></div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="result" hidden>
+    <div class="wrap" id="resultRoot"></div>
+  </section>
+
+</main>
+
+<dialog class="zukan" id="zukan" aria-labelledby="zukanTitle">
+  <div class="zk-head">
+    <h2 id="zukanTitle">📖 手口図鑑</h2>
+    <button class="btn btn-sm" type="button" id="zukanClose">閉じる ✕</button>
+  </div>
+  <div class="zk-body">
+    <div>
+      <h3>どんな手口にも効く 6つの基本</h3>
+      <ul class="rules">
+        <li><span>✋</span>「至急」「今すぐ」と急かされたら、まず手を止める</li>
+        <li><span>🔖</span>リンクから開かず、ブックマークや公式アプリから確認する</li>
+        <li><span>📞</span>お金・パスワードの依頼は、別の連絡手段で本人に確認する</li>
+        <li><span>🔑</span>パスワードは長く・使い回さず、多要素認証やパスキーを使う</li>
+        <li><span>🔄</span>更新はすぐ適用し、大事なデータは別の場所にもバックアップ</li>
+        <li><span>📣</span>「あれ？」「やってしまった」と思ったら、すぐ報告・相談</li>
+      </ul>
+    </div>
+    <div>
+      <h3>この研修で出てくる手口</h3>
+      <div class="zk-list" id="zukanList"></div>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    参考：IPA「情報セキュリティ10大脅威 2026」「情報セキュリティ白書 2026」、警察庁、フィッシング対策協議会、各社の公表資料および報道。
+    シーンの状況設定・人物・企業名・URLは学習用の創作です。想定被害額はゲーム上の目安で、実際の被害額ではありません。
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   シーン定義
+   type: choice（行動を選ぶ） / flags（怪しい所をさがす） / judge（本物・偽物を見極める）
+   ========================================================= */
+const scenes = [
+  {
+    time: '8:30', place: '通勤電車の中', icon: '📱', name: '「詐欺対策アプリ」を装う偽メール',
+    title: '「被害防止アプリを入れてください」',
+    damage: 500000,
+    situation: 'スマホに、フィッシング詐欺の対策団体からメールが届いた。最近ニュースでも詐欺の話をよく聞くし、気になる…。',
+    device: `
+      <div class="phone"><div class="phone-screen">
+        <div class="phone-bar"><span>8:30</span><span>●●● 🔋</span></div>
+        <div class="app-head">✉️ メール</div>
+        <div class="pm">
+          <div class="pm-from"><span class="avatar">フ</span><div><b>フィッシング対策協議会</b><small>info@antiphishing-support.example</small></div></div>
+          <div class="pm-subj">【重要】フィッシング被害防止アプリ導入のお願い</div>
+          <p>最近、フィッシング詐欺の被害が急増しています。</p>
+          <p>被害を未然に防ぐため、下記より安全対策アプリ「あんしんガード」をインストールしてください。</p>
+          <div class="fake-btn">アプリをインストール</div>
+          <p class="tiny">※本メールは送信専用です（訓練用の架空メール）</p>
+        </div>
+      </div></div>`,
+    question: 'このメール、どうする？',
+    options: [
+      { t: '被害を防ぐためのアプリなら、すぐにインストールする', ok: false,
+        r: 'インストールしたのは不正なアプリでした。スマホに届くSMSや認証コードを盗み見られ、ネットバンキングに不正ログインされてしまいました。' },
+      { t: 'メールに返信して、本物かどうか問い合わせる', ok: false,
+        r: '返信は攻撃者に届くだけ。「このアドレスは読まれている」と知られ、もっと巧妙な詐欺メールが届くようになりました。' },
+      { t: 'リンクは押さずに削除。気になれば、自分で検索した公式サイトで確認する', ok: true,
+        r: 'ナイス判断！ 公式サイトを確認すると、「当協議会を名乗る偽メールに注意」という注意喚起が出ていました。' }
+    ],
+    real: { date: '2026年12月', text: 'フィッシング対策協議会が、同協議会の名をかたって不正なスマホアプリのインストールへ誘導する偽メールについて注意喚起しました。協議会は、アプリの配布や導入の案内を行っていません。' },
+    lesson: '「詐欺対策」を名乗る詐欺もあります。アプリはメールのリンクからではなく、公式ストアで自分で探して入れる。会社のスマホには、許可されたアプリだけを入れましょう。'
+  },
+  {
+    time: '9:00', place: '始業・自分のデスク', icon: '✉️', name: 'パスワード更新を装うフィッシングメール',
+    title: '「本日中にパスワードが期限切れになります」',
+    type: 'flags', pass: 4, damage: 30000000,
+    situation: '始業してメールを開くと、情報システム部からパスワードの期限切れを知らせるメールが届いていた。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="ttl">受信トレイ</span></div>
+      <div class="win-body mail">
+        <div class="m-meta"><span class="k">差出人</span><span class="flag" data-why="社内の部署名ですが、アドレスは自社のドメインではありません。よく似た別のドメインを使った「なりすまし」です。">情シス部 &lt;it-support@yourcompany-support.jp&gt;</span></div>
+        <div class="m-meta"><span class="k">宛先</span>あなた</div>
+        <div class="m-subj"><span class="flag" data-why="「緊急」「本日中」で焦らせ、冷静に確認する時間を奪うのが典型的な手口です。">【緊急】本日中にパスワードの有効期限が切れます</span></div>
+        <div class="m-text">
+          <p>情報システム部です。お使いのアカウントのパスワードが、本日で期限切れとなります。</p>
+          <p><span class="flag" data-why="「ロックされる」という脅し文句で、リンクを急いで押させようとしています。">24時間以内に手続きをしない場合、アカウントはロックされます。</span></p>
+          <p>▶ パスワードの更新はこちら：<br><span class="flag mono" data-why="社名が入っていても、会社の正規ドメインではないURLです。ここでIDとパスワードを入力すると盗まれます。">http://yourcompany-portal-secure.com/reset</span></p>
+          <div><span class="flag attach" data-why="パスワード変更に圧縮ファイルは不要です。心当たりのない添付ファイル（特にzip）はマルウェアの可能性があります。">📎 パスワード変更手順.zip</span></div>
+        </div>
+      </div></div>`,
+    instruction: 'このメールの「怪しいところ」を5つ見つけて、タップしよう。',
+    okText: 'お見事！ これだけ怪しいサインがあれば、リンクも添付も開かずに情報システム部へ報告するのが正解です。',
+    ngText: '見逃しがありました。このまま更新ページでIDとパスワードを入力していたら、攻撃者に会社のシステムの「合い鍵」を渡すところでした。',
+    real: { date: '2025年10月', text: 'ある大手EC企業では、多要素認証（MFA）を設定していなかったアカウントの認証情報が盗まれて社内ネットワークに侵入され、ランサムウェアで業務が停止。約74万件の情報が流出しました。' },
+    lesson: 'パスワードの入力を急かすメールは、まず疑う。多要素認証やパスキーを設定しておけば、パスワードが盗まれても侵入されにくくなります。'
+  },
+  {
+    time: '10:00', place: 'ネットバンキングの画面', icon: '🔗', name: '本物そっくりの偽サイト',
+    title: 'そのURL、本物？ 偽物？',
+    type: 'judge', pass: 5, damage: 3000000,
+    situation: '振込の確認でネットバンキングを開こうとしている。「サンプル銀行」の本物のドメインは samplebank.co.jp。アドレスバーのURLを見て、本物か偽物かを見極めよう。',
+    tip: '💡 見分けるコツ：「https://」のあと、最初の「/」までの部分（ドメイン）を<b>右から</b>読む。右端が samplebank.co.jp で終わっていれば本物です。',
+    items: [
+      { url: 'https://www.samplebank.co.jp/login', real: true, why: '右端が samplebank.co.jp。正規のドメインです。' },
+      { url: 'https://samplebank.co.jp.secure-login.example/', real: false, why: '右端は secure-login.example。左側の「samplebank.co.jp」はただの飾りです。' },
+      { url: 'https://www.sampIebank.co.jp/', real: false, why: '「sampIebank」の l（エル）が大文字の I（アイ）にすり替わっています。' },
+      { url: 'https://login.samplebank.co.jp/mypage', real: true, why: 'samplebank.co.jp の下に作られたサブドメイン。正規のサイトです。' },
+      { url: 'http://samplebank-support.net/verify', real: false, why: '社名入りでも samplebank-support.net という別のドメイン。暗号化なし（http）でもあります。' },
+      { url: 'https://www.samplebank.co.jp.xyz/campaign', real: false, why: '末尾に .xyz が付いた、まったく別のドメインです。' },
+      // ↓ 2文字目の「а」はキリル文字（U+0430）。見た目はラテン文字の「a」と同じ
+      { url: 'https://www.s\u0430mplebank.co.jp/login', real: false, hard: true,
+        why: '実は2文字目の「а」が、ロシア語などで使うキリル文字の「а」。見た目はまったく同じですが、コンピューターにとっては別の文字で、本当の住所は「www.xn--smplebank-0yh.co.jp」という別のドメインです（ホモグラフ攻撃）。2017年には研究者が、有名企業のドメインとそっくりに見えるキリル文字のドメインを作り、当時の主要ブラウザで本物と同じ表示になることを実証しました。目で見抜くのはほぼ不可能なので、「ブックマークから開く」が一番の対策です。' }
+    ],
+    okText: '鋭い！ URLの見極めはばっちりです。',
+    ngText: '偽サイトを見逃してしまいました。偽のログイン画面にIDとパスワードを入れると、その場で攻撃者に悪用されます。',
+    real: { date: '2025年', text: '証券会社をかたるフィッシングで偽サイトに誘導され、証券口座のIDとパスワードを盗まれる被害が多発。保有株を勝手に売買され、2025年の不正取引額は約7,408億円にのぼりました。' },
+    lesson: '鍵マーク（https）があっても安全とは限らず、キリル文字のように見た目では見抜けない偽ドメインもあります。よく使うサイトは、ブックマークや公式アプリから開く習慣を。メールやSMSのリンクからはログインしない。'
+  },
+  {
+    time: '12:15', place: '昼休み・スマホ', icon: '💬', name: 'SNSの友人を装ったアカウント乗っ取り',
+    title: '友人から、久しぶりのDM',
+    damage: 100000,
+    situation: '昼休み、学生時代の友人からSNSでDMが届いた。しばらく連絡を取っていなかったけど…。',
+    device: `
+      <div class="phone"><div class="phone-screen">
+        <div class="phone-bar"><span>12:15</span><span>●●● 🔋</span></div>
+        <div class="app-head">‹ 佐藤 ゆうき</div>
+        <div class="chat" id="chat">
+          <div class="bub l">久しぶり！元気にしてる？</div>
+          <div class="bub l">ちょっとお願いがあって😅 いま投票イベントに参加してて、電話番号を教えてもらえないかな？</div>
+        </div>
+      </div></div>`,
+    question: '返信を選んでください',
+    options: [
+      { t: '「本当に佐藤？ 念のため電話で確認するね」', ok: true,
+        reply: '本当に佐藤？ 念のため電話してもいい？', follow: '（既読のまま、返信が途絶えた…）',
+        r: '電話してみると、佐藤さんは「アカウントを乗っ取られて困っている」とのこと。DMを送っていたのは攻撃者でした。' },
+      { t: '「いいよ！ 090-XXXX-XXXX だよ」', ok: false,
+        reply: 'いいよ！ 090-XXXX-XXXX だよ', follow: 'ありがとう！ いまSMSで6桁のコードが届いたと思うから、それも送って🙏',
+        r: '番号を教えると、あなたのアカウントの「パスワード再設定用コード」がSMSで届きます。それを伝えた瞬間アカウントは乗っ取られ、今度はあなたの名前で友人たちに同じDMが送られていきました。' },
+      { t: '「電話番号はちょっと…。コードとかなら送れるよ」', ok: false,
+        reply: '電話番号はちょっと…。コードとかなら送れるよ', follow: 'じゃあ、いまSMSで届いたコード送って！ 急いでて🙏',
+        r: 'SMSで届く認証コードこそ、アカウントの「鍵」。送った瞬間に乗っ取られてしまいました。' }
+    ],
+    real: { date: '2025年度', text: 'IPAの相談窓口への不正ログインの相談は1,408件と、前年度の約2倍に。友人を装って電話番号や認証コードを聞き出し、パスワードを盗まずにアカウントを乗っ取る手口が増えています。' },
+    lesson: 'SMSで届く認証コードは、誰に聞かれても教えない。知り合いからの急なお願いも、電話など別の方法で本人に確認しましょう。'
+  },
+  {
+    time: '13:30', place: '調べものの途中', icon: '🚨', name: '偽のウイルス警告（サポート詐欺）',
+    title: '突然、警告音が鳴りやまない！',
+    damage: 25000000,
+    situation: '調べものをしていて、記事の途中の広告をクリックした瞬間、大きな警告音とともに画面いっぱいに警告が表示された。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="addr">pc-security-alert.example/warning</span></div>
+      <div class="win-body">
+        <div class="alarm">
+          <div>🔊 ピー！ピー！ピー！</div>
+          <div class="big">⚠ トロイの木馬に感染しました<br>個人情報が流出しています</div>
+          <small>このPCはロックされました。シャットダウンするとデータが消去されます。</small>
+          <div>サポートセンターに今すぐお電話ください</div>
+          <div class="tel">050-XXXX-XXXX</div>
+          <small>[ 修復ツールをダウンロード ]</small>
+        </div>
+      </div></div>`,
+    question: 'どうする？',
+    options: [
+      { t: '警告にある「修復ツール」をダウンロードして実行する', ok: false,
+        r: '「修復ツール」の正体はマルウェア。PCに保存されていたパスワードや社内の情報を盗まれてしまいました。' },
+      { t: '電話はせず、音量を下げてブラウザを閉じ、情報システム部に報告する', ok: true,
+        r: 'ナイス判断！ 正規のセキュリティソフトが電話をかけさせることは基本的にありません。閉じられないときも、慌てず情報システム部に相談すればOKです。' },
+      { t: '表示された番号に電話して、サポートを受ける', ok: false,
+        r: '電話に出た「サポート担当」の指示で遠隔操作ソフトを入れるとPCを乗っ取られ、「安全確認のため」とネットバンキングにログインさせられて、会社の口座から不正送金されてしまいました。' }
+    ],
+    real: { date: '2025年12月', text: 'ある企業の子会社で、偽の警告から電話をかけたことをきっかけにPCを遠隔操作され、約2億5,000万円が不正送金されました。IPAに企業から寄せられたサポート詐欺の相談では、約6割が遠隔操作まで許していました。' },
+    lesson: '画面に表示された電話番号には電話しない。「ウイルス感染」「今すぐ電話」と慌てさせるのが手口です。まず音量を下げて、深呼吸。'
+  },
+  {
+    time: '14:30', place: '資料のダウンロードサイト', icon: '🧩', name: '偽の「ロボットではありません」（ClickFix）',
+    title: '「ロボットではありません」の先に…',
+    damage: 10000000,
+    situation: '取引先から教わった資料ダウンロードサイトを開くと、よく見る「ロボットではありません」の確認画面が出た。チェックを入れると…。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="addr">download-docs.example/verify</span></div>
+      <div class="win-body">
+        <div class="captcha">
+          <div class="chk"><i>✓</i>私はロボットではありません</div>
+          <div class="err">認証に失敗しました。以下の手順で確認を完了してください。</div>
+          <ol>
+            <li>Windowsキー ＋ R を押す</li>
+            <li>Ctrl ＋ V を押して貼り付ける</li>
+            <li>Enter を押す</li>
+          </ol>
+          <div class="cmd">powershell -w hidden -c "(訓練用ダミー)" # I am not a robot - ID: 4821</div>
+        </div>
+      </div></div>`,
+    question: 'どの時点で「おかしい」と気づいて止めるべき？',
+    options: [
+      { t: '最後まで進める。認証を通るためには仕方ない', ok: false,
+        r: 'Enterを押した瞬間、こっそりコピーされていたコマンドが実行され、パスワードやカード情報を盗む「情報窃取型マルウェア」に感染してしまいました。' },
+      { t: '手順1の時点。Webサイトがキー操作を指示してくること自体がおかしい', ok: true,
+        r: '正解！ 実はページを開いた時点で、悪意あるコマンドがこっそりコピーされていました。Webサイトがキー操作やコマンドの実行を求めることはありません。' },
+      { t: 'このブラウザが調子悪いので、別のブラウザで同じ手順をやり直す', ok: false,
+        r: 'ブラウザを変えても、開いているのは同じ偽サイト。指示どおり操作して、マルウェアに感染してしまいました。' }
+    ],
+    real: { date: '2025年', text: '「ロボットではありません」の認証エラーを装い、利用者自身にコマンドを実行させる「ClickFix」という手口が出現。情報窃取型マルウェアに感染させるもので、警察庁も注意喚起しています。' },
+    lesson: '意味の分からない操作は、誰に指示されてもしない。もし実行してしまったら、Wi-Fiを切るなどネットワークから切り離して、すぐに報告を。'
+  },
+  {
+    time: '15:30', place: '自分のデスク', icon: '👔', name: '社長を名乗るメール（LINEグループ誘導）',
+    title: '社長から、短いメールが届いた',
+    type: 'flags', pass: 4, damage: 60000000,
+    situation: '社長から直接メールが届いた。普段、社長から直接メールが来ることはほとんどないのだけれど…。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="ttl">受信トレイ</span></div>
+      <div class="win-body mail">
+        <div class="m-meta"><span class="k">差出人</span><span class="flag" data-why="表示名は社長でも、アドレスは個人のフリーメール。社長がフリーメールから業務指示を送ってくるのは不自然です。">山田 太郎 &lt;yamada.office.ceo@freemail.example&gt;</span></div>
+        <div class="m-meta"><span class="k">宛先</span>あなた</div>
+        <div class="m-subj"><span class="flag" data-why="件名が会社名だけ、というのは実際の偽社長メールで多く見られる特徴です。">株式会社サンプル</span></div>
+        <div class="m-text">
+          <p>お疲れ様です。<span class="flag" data-why="まず在席確認をして、すぐ反応する相手かどうかを探るのも手口のひとつです。">今、席にいますか？</span></p>
+          <p>新しいプロジェクトの件で、<span class="flag" data-why="普段使わないLINEなどに誘い出し、会社の目が届かない場所でやり取りしようとしています。">LINEのグループを作成して、QRコードをこのメールに返信してください。</span></p>
+          <p><span class="flag" data-why="「他の人には内緒」は、周りに相談させないための典型的な言葉です。">この件は、まだ社内の他の人には共有しないでください。</span></p>
+          <p>よろしくお願いします。</p>
+        </div>
+      </div></div>`,
+    instruction: 'このメールの「怪しいところ」を5つ見つけて、タップしよう。',
+    okText: 'お見事！ 返信はせず、電話など別の方法で社長本人に確認し、情報システム部にも共有しましょう。',
+    ngText: '見逃しがありました。指示どおりLINEグループを作ると、社長になりすました攻撃者が参加。「経理担当も入れて」「至急この口座に振り込んで」と指示が続き、会社のお金をだまし取られるところでした。',
+    real: { date: '2025年12月〜', text: '社長や役員を名乗り「LINEグループを作ってQRコードを送って」と指示するメールが全国で急増。だまされて送金してしまう被害が相次ぎ、都内の14社で計約6億円の被害も報じられました。' },
+    lesson: '送金や普段と違うお願いは、メール以外の方法で本人に確認する。お金の支払いは一人で決めず、必ず複数人で承認を。'
+  },
+  {
+    time: '16:30', place: 'オンライン会議', icon: '🎥', name: 'ディープフェイクのビデオ会議',
+    title: 'ビデオ会議で、CFOから送金の指示',
+    damage: 380000000,
+    situation: 'CFOから「極秘の取引がある」とメール。最初は怪しいと思ったが、ビデオ会議に入ると、CFOや見知った顔の同僚たちが並んでいた。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="ttl">ビデオ会議 ― 極秘プロジェクト</span><span class="rec">● REC</span></div>
+        <div class="meet" id="meet">
+          <div class="tile"><div class="face" style="--c:#3B5BDB">佐</div><span class="nm">佐々木 CFO</span><span class="ai-badge">AI生成</span></div>
+          <div class="tile"><div class="face" style="--c:#14946C">高</div><span class="nm">高橋 経理部長</span><span class="ai-badge">AI生成</span></div>
+          <div class="tile"><div class="face" style="--c:#E5484D">伊</div><span class="nm">伊藤（法務）</span><span class="ai-badge">AI生成</span></div>
+          <div class="tile me"><div class="face" style="--c:#C79100">あ</div><span class="nm">あなた</span></div>
+        </div>
+        <div class="meet-sub">佐々木CFO：「この件は極秘だ。今日中に、指定する5つの口座に分けて送金してほしい」</div>
+      </div>`,
+    question: 'ここで取るべき行動は？',
+    options: [
+      { t: '顔も声も本人だったので、指示どおり送金する', ok: false,
+        r: '…会議の参加者は、あなた以外全員がAIの作った偽物（ディープフェイク）でした。送金したお金は戻ってきません。' },
+      { t: '会議を録画しているので証拠は十分。送金する', ok: false,
+        r: '録画があっても、お金は戻りません。会議の参加者は、あなた以外全員がディープフェイクでした。' },
+      { t: '会議のあと、いつもの連絡手段でCFO本人に確認し、社内の承認手順に沿って進める', ok: true,
+        r: 'ナイス判断！ 本人に電話すると「そんな会議は知らない」。参加者は、あなた以外全員がAIの作った偽物でした。' }
+    ],
+    after: (root) => { const m = root.querySelector('#meet'); if (m) m.classList.add('revealed'); },
+    real: { date: '2024年・香港', text: 'ある多国籍企業の担当者が、ディープフェイクで作られたCFOや同僚とのビデオ会議で指示を受け、約2億香港ドル（約38億円）を送金。会議の参加者は、本人以外すべて偽物でした。' },
+    lesson: '顔や声が本物そっくりでも、それだけでは本人確認になりません。お金や機密情報が絡む依頼は「別ルートで確認」「一人で決めない」。'
+  },
+  {
+    time: '9:00', timeLabel: '翌朝', place: '出社してすぐ', icon: '☁️', name: 'クラウド事業者へのランサム攻撃',
+    title: '朝、システムが全部止まっていた',
+    damage: 50000000,
+    situation: '翌朝。業務システムにまったくつながらない。会社が契約しているクラウドサービスがランサムウェア攻撃を受けたらしい。自社は何もされていないのに、仕事が完全に止まってしまった。',
+    device: `
+      <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="addr">system.yourcompany.example</span></div>
+        <div class="ticker"><span>【速報】クラウドサービスにサイバー攻撃　多数の企業・自治体でシステム停止</span></div>
+        <div class="win-body">
+          <div class="down"><div class="code">503</div><p><b>サーバーに接続できません</b><br>しばらくしてから再度お試しください。</p></div>
+        </div>
+      </div>`,
+    question: 'こんな日に備えて、普段からしておくべきだったことは？',
+    options: [
+      { t: 'クラウドは事業者が守ってくれるので、特に何もしなくてよい', ok: false,
+        r: '事業者のバックアップごと被害に遭うこともあります。自社でデータを持っていなかったため取り戻せず、業務の再開まで長い時間がかかりました。' },
+      { t: '攻撃者がSNSに出す犯行声明を、こまめにチェックしておく', ok: false,
+        r: '犯行声明を見ても、データは戻りません。真偽不明の情報に振り回されている間に、復旧の初動が遅れてしまいました。' },
+      { t: '大事なデータは別の場所にもバックアップし、止まったときの業務の回し方を決めておく', ok: true,
+        r: '正解！ 別に保管していたバックアップから復旧でき、決めておいた代わりの手順で業務を続けられました。' }
+    ],
+    real: { date: '2026年10月', text: '国内のクラウドサービスがランサムウェア攻撃を受け、利用していた495の企業・自治体に影響。一部の顧客データは取り出しや復元が難しいとされ、利用者自身のバックアップからの再構築が案内されました。' },
+    lesson: 'クラウドでも、データを守る責任のすべてが事業者にあるわけではありません。「何を・どこに・誰が」バックアップしているか、止まったら業務をどう回すかを、平時に確認しておきましょう。'
+  }
+];
+
+const news = [
+  { date: '2026.12', title: '「詐欺対策アプリを入れて」――対策団体をかたる偽メール', text: 'フィッシング対策協議会の名をかたり、不正なスマホアプリを入れさせる偽メールが確認され、注意喚起が出されました。', scene: 0 },
+  { date: '2026.11', title: '鉄道グループのランサム被害、約1,063万人分の個人情報が漏えいの恐れ', text: '顧客や取引先の情報が対象に。大きな事件のあとは、お詫びや補償を装った「便乗詐欺」にも注意が必要です。', scene: 2 },
+  { date: '2026.10', title: 'クラウドへのランサム攻撃で、495の企業・自治体に影響', text: '自社が攻撃されていなくても、使っているサービスが止まれば仕事も止まる。サプライチェーンのリスクが表面化しました。', scene: 8 },
+  { date: '2026.09', title: 'ランサムウェア被害、上半期で過去最多の123件', text: '警察庁の発表。うち約6割（79件）は中小企業で、半数以上が復旧に1か月以上かかりました。「うちは小さいから」は通用しません。', scene: 1 }
+];
+
+const types = [
+  { min: 9, emoji: '🛡️', name: '鉄壁の門番', text: 'すべての罠を見破りました！ あなたの判断力は、まさに会社の守り神。ぜひ周りの人にもコツを教えてあげてください。' },
+  { min: 7, emoji: '🦉', name: '頼れる見張り番', text: 'ほとんどの罠を見破りました。あと一歩で完璧です。引っかかったシーンのポイントだけ、もう一度確認しておきましょう。' },
+  { min: 4, emoji: '🐣', name: '修行中のひよこ', text: '見破れた罠もあれば、引っかかった罠も。下の「あなたへの処方箋」で、つまずいたポイントを復習しましょう。' },
+  { min: 0, emoji: '🎣', name: '伸びしろ無限大', text: '攻撃者にとっては格好の的…。でも大丈夫。今日つまずいた分だけ、本番では引っかかりにくくなります。処方箋を読んで、もう一度挑戦してみましょう。' }
+];
+
+/* =========================================================
+   状態
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const STORE = 'security-survival-v1';
+let answers = new Array(scenes.length).fill(null);
+let current = -1; // -1: スタート画面, scenes.length: 結果画面
+let shownDamage = 0;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (Array.isArray(saved) && saved.length === scenes.length) answers = saved;
+} catch (e) { /* 保存領域が使えなくても動作する */ }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch (e) {} };
+
+const yen = (n) => '¥' + n.toLocaleString('ja-JP');
+const totalDamage = () => answers.reduce((s, a, i) => s + (a && !a.ok ? scenes[i].damage : 0), 0);
+const safeCount = () => answers.filter(a => a && a.ok).length;
+const allDone = () => answers.every(a => a);
+const firstOpen = () => { const i = answers.findIndex(a => !a); return i === -1 ? scenes.length : i; };
+
+/* =========================================================
+   HUD
+   ========================================================= */
+function animateDamage() {
+  const target = totalDamage();
+  const from = shownDamage;
+  const el = $('#dmg');
+  if (from === target) { el.textContent = yen(target); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / 700);
+    shownDamage = Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3)));
+    el.textContent = yen(shownDamage);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  // タブが非表示などでアニメーションが止まっても、最終値は必ず表示する
+  setTimeout(() => { if (totalDamage() === target) { shownDamage = target; el.textContent = yen(target); } }, 800);
+}
+
+function renderHud() {
+  const dots = $('#dots');
+  dots.innerHTML = '';
+  scenes.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot' + (answers[i] ? (answers[i].ok ? ' ok' : ' ng') : '') + (i === current ? ' cur' : '');
+    b.textContent = answers[i] ? (answers[i].ok ? '◯' : '✕') : i + 1;
+    b.title = `シーン${i + 1}：${s.title}`;
+    b.setAttribute('aria-label', b.title + (answers[i] ? (answers[i].ok ? '（守れた）' : '（被害あり）') : ''));
+    b.addEventListener('click', () => go(i));
+    dots.appendChild(b);
+  });
+  animateDamage();
+}
+
+/* =========================================================
+   画面切り替え
+   ========================================================= */
+function show(id) {
+  ['start', 'scene', 'result'].forEach(s => { $('#' + s).hidden = s !== id; });
+  window.scrollTo({ top: 0 });
+}
+
+function goStart() {
+  current = -1;
+  renderStart();
+  show('start');
+  renderHud();
+}
+
+function go(i) {
+  if (i >= scenes.length) { goResult(); return; }
+  current = i;
+  renderScene(i);
+  show('scene');
+  renderHud();
+}
+
+/* =========================================================
+   スタート画面
+   ========================================================= */
+function renderStart() {
+  const list = $('#dayList');
+  list.innerHTML = '';
+  scenes.forEach((s, i) => {
+    const li = document.createElement('li');
+    const a = answers[i];
+    li.innerHTML = `<button type="button"><span class="t">${s.timeLabel ? s.timeLabel + ' ' : ''}${s.time}</span><span>${s.icon}</span><span>${s.title}</span><span class="st ${a ? (a.ok ? 'ok' : 'ng') : ''}">${a ? (a.ok ? '◯ 守れた' : '✕ 被害') : ''}</span></button>`;
+    li.querySelector('button').addEventListener('click', () => go(i));
+    list.appendChild(li);
+  });
+
+  const any = answers.some(a => a);
+  $('#startBtn').textContent = allDone() ? '結果を見る ▶' : any ? '続きから再開 ▶' : '研修をはじめる ▶';
+
+  const nl = $('#newsList');
+  nl.innerHTML = '';
+  news.forEach(n => {
+    const d = document.createElement('article');
+    d.className = 'news-item';
+    d.innerHTML = `<span class="news-date">${n.date}</span><h3>${n.title}</h3><p>${n.text}</p><button class="btn btn-sm" type="button">${scenes[n.scene].icon} 関連シーンを体験 →</button>`;
+    d.querySelector('button').addEventListener('click', () => go(n.scene));
+    nl.appendChild(d);
+  });
+}
+
+/* =========================================================
+   シーン描画
+   ========================================================= */
+function renderScene(i) {
+  const s = scenes[i];
+  const root = $('#sceneRoot');
+  root.innerHTML = `
+    <div class="scene-head">
+      <div class="clock">${s.timeLabel ? `<small>${s.timeLabel}</small>` : `<small>SCENE ${i + 1}</small>`}${s.time}</div>
+      <div><div class="place">シーン ${i + 1} / ${scenes.length} ・ ${s.place}</div><h2>${s.title}</h2></div>
+    </div>
+    <div class="scene-grid">
+      <div class="device-col">${s.type === 'judge' ? judgeDevice() : s.device}</div>
+      <div class="panel">
+        <p class="situation">${s.situation}</p>
+        <div class="interact"></div>
+        <div class="fb-slot"></div>
+        <div class="scene-nav">
+          <button class="btn btn-sm" type="button" data-prev ${i === 0 ? 'disabled' : ''}>◀ 前のシーン</button>
+          <button class="btn btn-sm" type="button" data-skip>スキップして次へ ▶</button>
+        </div>
+      </div>
+    </div>`;
+  root.querySelector('[data-prev]').addEventListener('click', () => go(i - 1));
+  root.querySelector('[data-skip]').addEventListener('click', () => go(nextIndex(i)));
+
+  const type = s.type || 'choice';
+  if (type === 'choice') buildChoice(i, root);
+  if (type === 'flags') buildFlags(i, root);
+  if (type === 'judge') buildJudge(i, root);
+}
+
+function nextIndex(i) {
+  for (let k = i + 1; k < scenes.length; k++) if (!answers[k]) return k;
+  if (allDone()) return scenes.length;
+  for (let k = 0; k < i; k++) if (!answers[k]) return k;
+  return scenes.length;
+}
+
+function record(i, ans) {
+  answers[i] = ans;
+  save();
+  renderHud();
+}
+
+function feedback(i, root, ok, consequence) {
+  const s = scenes[i];
+  const slot = root.querySelector('.fb-slot');
+  const last = nextIndex(i) >= scenes.length;
+  slot.innerHTML = `
+    <div class="feedback">
+      <div class="verdict ${ok ? 'ok' : 'ng'}">
+        <span class="big">${ok ? 'SAFE!' : 'HIT!'}</span>
+        <small>${ok ? '被害を防ぎました' : '想定被害 +' + yen(s.damage)}</small>
+      </div>
+      <p class="conseq">${consequence}</p>
+      <div class="real"><div class="real-tag">📰 実際にあった事件 <span>${s.real.date}</span></div><p>${s.real.text}</p></div>
+      <div class="lesson"><b>✍ 覚えておこう</b><p>${s.lesson}</p></div>
+      <div><button class="btn btn-main" type="button" data-next>${last ? '結果を見る ▶' : '次のシーンへ ▶'}</button></div>
+    </div>`;
+  slot.querySelector('[data-next]').addEventListener('click', () => go(nextIndex(i)));
+  root.querySelector('[data-skip]').hidden = true; // 回答後は「次のシーンへ」に一本化
+}
+
+/* ---------- 行動を選ぶ ---------- */
+function buildChoice(i, root) {
+  const s = scenes[i];
+  const box = root.querySelector('.interact');
+  box.innerHTML = `<p class="q">${s.question}</p><div class="opts"></div>`;
+  const opts = box.querySelector('.opts');
+  const btns = s.options.map((o, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.dataset.k = 'ABC'[k];
+    b.textContent = o.t;
+    b.addEventListener('click', () => pick(k, true));
+    opts.appendChild(b);
+    return b;
+  });
+
+  function pick(k, fresh) {
+    const o = s.options[k];
+    btns.forEach((b, bk) => {
+      b.disabled = true;
+      if (s.options[bk].ok) b.classList.add('right');
+      if (bk === k) { b.classList.add('picked'); if (!o.ok) b.classList.add('wrong'); }
+    });
+    if (o.reply) {
+      const chat = root.querySelector('#chat');
+      const me = document.createElement('div');
+      me.className = 'bub r'; me.textContent = o.reply; chat.appendChild(me);
+      const them = document.createElement('div');
+      them.className = 'bub ' + (o.ok ? 'sys' : 'l'); them.textContent = o.follow; chat.appendChild(them);
+    }
+    if (s.after) s.after(root);
+    if (fresh) record(i, { ok: o.ok, pick: k });
+    feedback(i, root, o.ok, o.r);
+  }
+
+  if (answers[i]) pick(answers[i].pick, false);
+}
+
+/* ---------- 怪しい所をさがす ---------- */
+function buildFlags(i, root) {
+  const s = scenes[i];
+  const flags = Array.from(root.querySelectorAll('.device-col .flag'));
+  const box = root.querySelector('.interact');
+  box.innerHTML = `
+    <p class="hint">👆 ${s.instruction}</p>
+    <div class="row"><span class="counter">見つけた数：<b class="cnt">0</b> / ${flags.length}</span>
+    <button class="btn btn-main" type="button" data-judge>これで判定する</button></div>
+    <ol class="reveal" hidden></ol>`;
+  const cnt = box.querySelector('.cnt');
+  let locked = false;
+
+  flags.forEach(f => {
+    f.setAttribute('role', 'button');
+    f.setAttribute('tabindex', '0');
+    f.setAttribute('aria-pressed', 'false');
+    const toggle = (e) => {
+      e.preventDefault();
+      if (locked) return;
+      const on = f.classList.toggle('on');
+      f.setAttribute('aria-pressed', String(on));
+      cnt.textContent = flags.filter(x => x.classList.contains('on')).length;
+    };
+    f.addEventListener('click', toggle);
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
+  });
+
+  function judge(found, fresh) {
+    locked = true;
+    root.querySelector('.device-col').classList.add('locked');
+    const list = box.querySelector('.reveal');
+    list.innerHTML = '';
+    flags.forEach((f, k) => {
+      const hit = found.includes(k);
+      f.classList.toggle('on', hit);
+      if (!hit) f.classList.add('miss');
+      f.removeAttribute('tabindex');
+      const li = document.createElement('li');
+      li.className = hit ? 'found' : 'miss';
+      li.innerHTML = `<b></b>`;
+      li.querySelector('b').textContent = f.textContent.trim();
+      li.append(f.dataset.why);
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    cnt.textContent = found.length;
+    box.querySelector('[data-judge]').disabled = true;
+    const ok = found.length >= s.pass;
+    if (fresh) record(i, { ok, found });
+    feedback(i, root, ok, (ok ? s.okText : s.ngText) + `（${flags.length}個中 ${found.length}個 発見）`);
+  }
+
+  box.querySelector('[data-judge]').addEventListener('click', () => {
+    const found = flags.map((f, k) => f.classList.contains('on') ? k : -1).filter(k => k >= 0);
+    judge(found, true);
+  });
+
+  if (answers[i]) judge(answers[i].found, false);
+}
+
+/* ---------- 本物・偽物を見極める ---------- */
+function judgeDevice() {
+  return `
+    <div class="window"><div class="win-bar"><i></i><i></i><i></i><span class="addr" id="addr">🔒</span></div>
+      <div class="win-body">
+        <div class="login-mock">
+          <div class="logo">🏦 <span>サンプル</span>銀行</div>
+          <div class="in">ログインID</div>
+          <div class="in">パスワード</div>
+          <div class="go">ログイン</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function buildJudge(i, root) {
+  const s = scenes[i];
+  const box = root.querySelector('.interact');
+  const addr = root.querySelector('#addr');
+  const results = [];
+  let k = 0;
+
+  function summary() {
+    const ul = document.createElement('ul');
+    ul.className = 'judge-list';
+    s.items.forEach((it, n) => {
+      const li = document.createElement('li');
+      const good = results[n];
+      li.className = good ? 'ok' : 'ng';
+      li.innerHTML = `<code></code><span class="tag">${good ? '◯' : '✕'} ${it.real ? '本物' : '偽物'}</span>`;
+      li.querySelector('code').textContent = it.url;
+      li.append(it.why);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function finish(fresh) {
+    const correct = results.filter(Boolean).length;
+    const ok = correct >= s.pass;
+    box.innerHTML = `<p class="hint">${s.tip}</p>`;
+    box.appendChild(summary());
+    addr.textContent = '🔒 https://www.samplebank.co.jp/login';
+    if (fresh) record(i, { ok, results: results.slice() });
+    feedback(i, root, ok, (ok ? s.okText : s.ngText) + `（${s.items.length}問中 ${correct}問 正解）`);
+  }
+
+  function ask() {
+    const it = s.items[k];
+    addr.textContent = it.url;
+    box.innerHTML = `
+      <p class="hint">${s.tip}</p>
+      <div class="judge">
+        <div class="row"><span class="counter">URL <b>${k + 1}</b> / ${s.items.length}</span>${it.hard ? '<span class="hard-tag">🔥 最終問題・超難問</span>' : '<span class="mono" style="font-weight:700">アドレスバーを見てね →</span>'}</div>
+        <div class="judge-btns">
+          <button class="btn btn-real" type="button" data-v="1">◯ 本物</button>
+          <button class="btn btn-fake" type="button" data-v="0">✕ 偽物</button>
+        </div>
+        <div class="judge-fb" hidden></div>
+      </div>`;
+    box.querySelectorAll('.judge-btns .btn').forEach(b => b.addEventListener('click', () => {
+      const good = (b.dataset.v === '1') === it.real;
+      results[k] = good;
+      box.querySelectorAll('.judge-btns .btn').forEach(x => x.disabled = true);
+      const fb = box.querySelector('.judge-fb');
+      fb.hidden = false;
+      fb.className = 'judge-fb ' + (good ? 'ok' : 'ng');
+      fb.innerHTML = `<b>${good ? '◯ 正解！' : (it.hard ? '✕ 見抜けなくて当然！' : '✕ ざんねん！')} これは${it.real ? '本物' : '偽物'}</b>`;
+      fb.append(it.why);
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'btn btn-main btn-sm';
+      next.style.marginTop = '10px';
+      next.textContent = k < s.items.length - 1 ? '次のURL ▶' : '結果を見る ▶';
+      next.addEventListener('click', () => { k++; k < s.items.length ? ask() : finish(true); });
+      fb.appendChild(document.createElement('br'));
+      fb.appendChild(next);
+    }));
+  }
+
+  // 問題数が変わった古い保存データは破棄してやり直す
+  if (answers[i] && (!answers[i].results || answers[i].results.length !== s.items.length)) { answers[i] = null; save(); renderHud(); }
+  if (answers[i]) { answers[i].results.forEach((r, n) => results[n] = r); finish(false); }
+  else ask();
+}
+
+/* =========================================================
+   結果画面
+   ========================================================= */
+function goResult() {
+  current = scenes.length;
+  const root = $('#resultRoot');
+  const safe = safeCount();
+  const type = types.find(t => safe >= t.min);
+  const missed = scenes.map((s, i) => ({ s, i })).filter(x => answers[x.i] && !answers[x.i].ok);
+  const open = scenes.map((s, i) => ({ s, i })).filter(x => !answers[x.i]);
+
+  root.innerHTML = `
+    <div class="result-card">
+      <div class="badge" aria-hidden="true">${type.emoji}</div>
+      <div>
+        <div class="kicker">あなたのセキュリティタイプは…</div>
+        <h2>${type.name}</h2>
+        <p>${type.text}</p>
+        <div class="scores">
+          <div class="score-box"><small>守れたシーン</small><b>${safe} / ${scenes.length}</b></div>
+          <div class="score-box dmg"><small>1日の想定被害額</small><b>${yen(totalDamage())}</b></div>
+        </div>
+      </div>
+    </div>
+
+    ${open.length ? `<div class="res-section"><div class="hint">まだ挑戦していないシーンが ${open.length} つあります。<button class="btn btn-sm" type="button" data-go="${open[0].i}" style="margin-left:8px">挑戦する ▶</button></div></div>` : ''}
+
+    <div class="res-section">
+      <h3>💊 あなたへの処方箋</h3>
+      <div class="rx" id="rx">${missed.length ? '' : '<div class="perfect">引っかかったシーンはありません。この感覚を、明日からの仕事でも忘れずに！</div>'}</div>
+    </div>
+
+    <div class="res-section">
+      <h3>🆘 もし「やってしまった」ら</h3>
+      <div class="sos">
+        <div><b>1. 止める</b><p>操作をやめ、Wi-Fiを切る・LANケーブルを抜くなどしてネットワークから切り離す。</p></div>
+        <div><b>2. 報告する</b><p>すぐに上司・情報システム部へ。早い報告は、被害を防いだファインプレーです。</p></div>
+        <div><b>3. 守る</b><p>入力してしまったパスワードは別の端末から変更。あとは指示に従って対応を。</p></div>
+      </div>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn btn-main" type="button" data-retry>🔁 もう一度挑戦する</button>
+      <button class="btn" type="button" data-csv>結果をCSVで保存</button>
+      <button class="btn" type="button" data-open-zukan>📖 手口図鑑を見る</button>
+    </div>`;
+
+  const rx = root.querySelector('#rx');
+  missed.forEach(({ s, i }) => {
+    const d = document.createElement('div');
+    d.className = 'rx-item';
+    d.innerHTML = `<div class="rx-ico">${s.icon}</div><div><b>${s.name}</b><p>${s.lesson}</p></div><button class="btn btn-sm" type="button">見直す</button>`;
+    d.querySelector('button').addEventListener('click', () => go(i));
+    rx.appendChild(d);
+  });
+  root.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(Number(b.dataset.go))));
+  root.querySelector('[data-retry]').addEventListener('click', () => {
+    answers = new Array(scenes.length).fill(null);
+    save();
+    go(0);
+  });
+  root.querySelector('[data-csv]').addEventListener('click', downloadCsv);
+  root.querySelector('[data-open-zukan]').addEventListener('click', openZukan);
+
+  show('result');
+  renderHud();
+}
+
+function downloadCsv() {
+  const rows = [['シーン', '時刻', 'タイトル', '結果', '想定被害額']];
+  scenes.forEach((s, i) => {
+    const a = answers[i];
+    rows.push([i + 1, (s.timeLabel || '') + s.time, s.title, a ? (a.ok ? '守れた' : '被害あり') : '未回答', a && !a.ok ? s.damage : 0]);
+  });
+  rows.push([]);
+  rows.push(['守れたシーン', safeCount() + ' / ' + scenes.length]);
+  rows.push(['想定被害額合計', totalDamage()]);
+  const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const csv = rows.map(r => r.map(esc).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
+  const d = new Date();
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'security-survival_' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* =========================================================
+   手口図鑑
+   ========================================================= */
+const zukan = $('#zukan');
+function openZukan() {
+  const list = $('#zukanList');
+  list.innerHTML = '';
+  scenes.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'zk-item';
+    d.innerHTML = `<span class="ico">${s.icon}</span><div><b>${s.name}</b><p>${s.lesson}</p></div><button class="btn btn-sm" type="button">体験する</button>`;
+    d.querySelector('button').addEventListener('click', () => { zukan.close(); go(i); });
+    list.appendChild(d);
+  });
+  zukan.showModal();
+}
+$('#zukanBtn').addEventListener('click', openZukan);
+$('#zukanClose').addEventListener('click', () => zukan.close());
+zukan.addEventListener('click', (e) => { if (e.target === zukan) zukan.close(); });
+document.querySelectorAll('[data-open-zukan]').forEach(b => b.addEventListener('click', openZukan));
+
+/* =========================================================
+   起動
+   ========================================================= */
+$('#homeBtn').addEventListener('click', goStart);
+$('#startBtn').addEventListener('click', () => go(firstOpen()));
+shownDamage = totalDamage();
+goStart();
+</script>
+</body>
+</html>
